@@ -109,7 +109,7 @@ function saveDraft(){
 function restoreDraft(){
  try{
   const d=JSON.parse(localStorage.getItem(DRAFT_KEY)||"null"); if(!d)return;
-  $("recipient").value=d.recipient\vert{}\vert{}""; $("relation").value=d.relation||"Amistad";
+  $("recipient").value=d.recipient||""; $("relation").value=d.relation||"Amistad";
   $("letter").value=d.letter||""; memories=Array.isArray(d.memories)?d.memories:[]; renderMemories();
  }catch(e){}
 }
@@ -135,8 +135,8 @@ function renderMemories(){
 }
 function editMemory(id){
  const m=memories.find(x=>x.id===id);if(!m)return;
- editingId=id;$("category").value=m.category;$("date").value=m.date\vert{}\vert{}"";$("title").value=m.title||"";
- $("story").value=m.story\vert{}\vert{}"";currentPhoto=m.photo\vert{}\vert{}"";$("saveMemory").textContent="Guardar cambios";
+ editingId=id;$("category").value=m.category;$("date").value=m.date||"";$("title").value=m.title||"";
+ $("story").value=m.story||"";currentPhoto=m.photo||"";$("saveMemory").textContent="Guardar cambios";
  $("cancelEdit").classList.remove("hidden");window.scrollTo({top:$("editor").offsetTop-10,behavior:"smooth"});
 }
 function compressImage(file){
@@ -216,7 +216,7 @@ $("importFile").onchange=async e=>{
   const vault=JSON.parse(await file.text()),password=prompt("Introduce la contraseña del regalo para importarlo:");
   if(!password)return;const data=await decryptVault(vault,password);
   memories=Array.isArray(data.memories)?data.memories:[];$("recipient").value=data.recipient||"";
-  $("relation").value=data.relation\vert{}\vert{}"Amistad";$("letter").value=data.letter||"";
+  $("relation").value=data.relation||"Amistad";$("letter").value=data.letter||"";
   renderMemories();saveDraft();status("Regalo importado. Ahora puedes editarlo y exportarlo de nuevo.");
  }catch(e){status("No se pudo importar. Comprueba el archivo y la contraseña.");}
  $("importFile").value="";
@@ -228,4 +228,30 @@ async function loadVault(){
 }
 $("decrypt").onclick=async()=>{
  if(Date.now()<RELEASE){$("viewStatus").textContent="Todavía no ha llegado la fecha de apertura.";return;}
- if(!vaultLoaded){$("viewStatus").textContent="No se encuentra
+ if(!vaultLoaded){$("viewStatus").textContent="No se encuentra vault.json. El creador debe subirlo junto a index.html.";return;}
+ const button=$("decrypt");button.disabled=true;
+ try{
+  const data=await decryptVault(vault,$("viewPw").value);
+  $("giftTitle").textContent=data.recipient||"Nuestros recuerdos";$("giftMeta").textContent=data.relation||"";
+  const gallery=$("gallery");gallery.innerHTML="";
+  (data.memories||[]).forEach(m=>{
+   const card=document.createElement("article");card.className="gallerycard";
+   if(m.photo){const img=document.createElement("img");img.src=m.photo;img.alt=m.title||"Fotografía de un recuerdo";card.append(img);}
+   const body=document.createElement("div");body.className="gallerytext";
+   const h=document.createElement("h3");h.textContent=m.title||m.category;
+   const meta=document.createElement("div");meta.className="small";meta.textContent=[m.category,m.date].filter(Boolean).join(" · ");
+   const p=document.createElement("p");p.textContent=m.story||"";body.append(h,meta,p);card.append(body);gallery.append(card);
+  });
+  if(!gallery.children.length){const p=document.createElement("p");p.className="empty";p.textContent="Esta cápsula todavía no contiene recuerdos.";gallery.append(p);}
+  $("letterView").textContent=data.letter||"Esta carta espera tus palabras.";
+  $("viewer").classList.add("hidden");$("locked").classList.add("hidden");$("revealed").classList.remove("hidden");
+  window.scrollTo({top:$("revealed").offsetTop-10,behavior:"smooth"});
+ }catch(e){$("viewStatus").textContent="No se pudo abrir. Comprueba la contraseña.";}
+ finally{button.disabled=false;}
+};
+
+restoreDraft();
+loadVault();
+</script>
+</body>
+</html>
