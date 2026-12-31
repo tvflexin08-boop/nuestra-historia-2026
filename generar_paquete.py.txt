@@ -1,0 +1,305 @@
+from pathlib import Path
+from zipfile import ZipFile, ZIP_DEFLATED
+
+base = Path("/mnt/data/nuestra_historia_2026_nueva")
+base.mkdir(parents=True, exist_ok=True)
+
+html = r'''<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10152a">
+<title>Nuestra Historia 2026</title>
+<style>
+:root{--bg:#0b1020;--panel:#151d33;--panel2:#1b2744;--muted:#aab4ce;--text:#f6f7fb;--a:#8b7cff;--b:#42d6c5;--line:#ffffff20}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 12% 0%,#30265d 0,transparent 34%),radial-gradient(circle at 92% 15%,#124d57 0,transparent 30%),var(--bg);color:var(--text);font-family:Inter,system-ui,Segoe UI,sans-serif;min-height:100vh}
+.wrap{max-width:1080px;margin:auto;padding:22px 17px 65px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}.logo{font-weight:850;letter-spacing:.3px}.pill{border:1px solid var(--line);border-radius:999px;padding:8px 12px;color:var(--muted);font-size:12px}
+.hero{text-align:center;padding:58px 12px 38px}.eyebrow{color:var(--b);text-transform:uppercase;letter-spacing:3px;font-size:11px;font-weight:850}.hero h1{font-size:clamp(43px,8vw,78px);line-height:.98;margin:17px 0;background:linear-gradient(100deg,#fff,#b9b0ff 55%,#78e7d9);color:transparent;background-clip:text}.hero p{color:var(--muted);font-size:16px;max-width:650px;margin:0 auto 24px;line-height:1.65}
+.count{display:flex;justify-content:center;gap:9px;flex-wrap:wrap}.unit{background:#ffffff0d;border:1px solid var(--line);border-radius:16px;padding:12px 17px;min-width:77px}.unit strong{display:block;font-size:27px}.unit span{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+.actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:22px}
+button{background:linear-gradient(100deg,var(--a),#5c9dff);color:#fff;border:0;border-radius:12px;padding:12px 17px;font-weight:750;cursor:pointer;font-size:14px}
+button.secondary{background:#ffffff12;border:1px solid var(--line);color:var(--text)}button.danger{background:#78354d}button:disabled{opacity:.5;cursor:not-allowed}
+.section{margin-top:28px}.section h2{font-size:24px;margin:0 0 7px}.sub{color:var(--muted);margin:0 0 17px;line-height:1.5}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:13px}.card{background:linear-gradient(145deg,#1a2440,#11192c);border:1px solid var(--line);border-radius:19px;padding:18px;min-height:135px}.emoji{font-size:25px}.card h3{margin:10px 0 5px}.card p{color:var(--muted);font-size:13px;line-height:1.5;margin:0}
+.panel{background:linear-gradient(145deg,#192440,#11192b);border:1px solid var(--line);border-radius:18px;padding:19px;margin-top:22px;color:var(--muted);line-height:1.6}.panel h2,.panel h3{color:var(--text)}.notice{background:#0e172b;border:1px solid var(--line);border-radius:14px;padding:15px;margin:15px 0}.notice strong{color:#fff}
+.hidden{display:none!important}
+label{display:block;font-size:13px;color:#cbd3e8;margin:10px 0 5px}input,textarea,select{width:100%;padding:12px;border-radius:10px;border:1px solid #ffffff2b;background:#0d1427;color:white;font:inherit}textarea{min-height:110px;resize:vertical}input[type=file]{padding:9px}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.wide{grid-column:1/-1}.small{font-size:12px;line-height:1.5;color:var(--muted)}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row button{flex:1}
+.memory{background:#0f172b;border:1px solid var(--line);border-radius:15px;padding:13px;margin:10px 0;display:grid;grid-template-columns:90px 1fr;gap:13px;align-items:start}.memory img{width:90px;height:82px;object-fit:cover;border-radius:10px;background:#222}.memory h4{margin:0 0 5px;color:#fff}.memory p{margin:5px 0;color:var(--muted);font-size:13px;white-space:pre-wrap}.tools{display:flex;gap:7px;margin-top:8px}.tools button{padding:7px 10px;font-size:12px}
+.empty{border:1px dashed #ffffff35;border-radius:14px;padding:18px;text-align:center;color:var(--muted)}
+.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:13px}.gallerycard{background:#121b30;border:1px solid var(--line);border-radius:16px;overflow:hidden}.gallerycard img{width:100%;max-height:250px;object-fit:cover;display:block}.gallerytext{padding:14px}.gallerytext h3{margin:0 0 5px;color:#fff}.gallerytext p{color:var(--muted);font-size:14px;line-height:1.5;white-space:pre-wrap}.letter{white-space:pre-wrap;line-height:1.8;color:#e4e8f5;background:#10182b;padding:20px;border-radius:15px;border:1px solid var(--line)}
+footer{text-align:center;color:#8792ad;font-size:12px;padding:30px 0 0}
+@media(max-width:600px){.formgrid{grid-template-columns:1fr}.wide{grid-column:auto}.memory{grid-template-columns:72px 1fr}.memory img{width:72px;height:72px}.top{align-items:flex-start}.pill{font-size:10px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="top"><div class="logo">✦ Nuestra Historia</div><div class="pill">CÁPSULA DEL TIEMPO · 2026</div></div>
+ <header class="hero">
+  <div class="eyebrow">Un año, mil recuerdos</div>
+  <h1>Nuestra<br>Historia 2026</h1>
+  <p>Hay momentos que merecen quedarse para siempre. Este pequeño viaje guarda las fotos, las anécdotas y las palabras que merecen permanecer.</p>
+  <div class="count">
+   <div class="unit"><strong id="days">--</strong><span>Días</span></div><div class="unit"><strong id="hours">--</strong><span>Horas</span></div>
+   <div class="unit"><strong id="mins">--</strong><span>Minutos</span></div><div class="unit"><strong id="secs">--</strong><span>Segundos</span></div>
+  </div>
+  <div class="actions"><button id="editOpen">✎ Preparar / editar recuerdos</button><button class="secondary" id="openGift">🔒 Abrir recuerdos</button></div>
+ </header>
+
+ <section class="section"><h2>Lo que guardamos</h2><p class="sub">Ocho rincones para recordar este año.</p><div class="grid">
+  <article class="card"><div class="emoji">🎂</div><h3>Cumpleaños</h3><p>Un día especial, una sorpresa y muchas sonrisas.</p></article>
+  <article class="card"><div class="emoji">🎉</div><h3>Días de fiesta</h3><p>Celebraciones, música y momentos para repetir.</p></article>
+  <article class="card"><div class="emoji">🧭</div><h3>Viajes y aventuras</h3><p>Lugares nuevos y caminos compartidos.</p></article>
+  <article class="card"><div class="emoji">😂</div><h3>Momentos divertidos</h3><p>Esas historias que todavía nos hacen reír.</p></article>
+  <article class="card"><div class="emoji">🤝</div><h3>Actividades juntos</h3><p>Pequeños planes que se volvieron recuerdos.</p></article>
+  <article class="card"><div class="emoji">🏡</div><h3>Momentos familiares</h3><p>Personas y momentos que hacen sentir en casa.</p></article>
+  <article class="card"><div class="emoji">✨</div><h3>Aventuras inesperadas</h3><p>Lo que no planeamos y terminó siendo inolvidable.</p></article>
+  <article class="card"><div class="emoji">💌</div><h3>Otros recuerdos</h3><p>Todo lo demás que merece un lugar aquí.</p></article>
+ </div></section>
+
+ <section id="editor" class="panel hidden">
+  <h2>Preparar tus recuerdos</h2>
+  <p class="sub">Agrega, edita y elimina recuerdos desde aquí. No necesitas modificar el código.</p>
+  <div class="notice"><strong>Cómo guardar el regalo:</strong> tus cambios se guardan en este navegador. Cuando termines, pulsa “Descargar regalo cifrado”. Se creará un archivo <b>vault.json</b> que debes subir a GitHub junto a <b>index.html</b>. Las fotos y la carta se cifran antes de exportarse.</div>
+  <div class="formgrid">
+   <div><label for="recipient">Nombre para la portada</label><input id="recipient" maxlength="70" placeholder="Ej. Nuestra historia, Ana"></div>
+   <div><label for="relation">Relación</label><select id="relation"><option>Amistad</option><option>Mejor amistad</option><option>Familia</option><option>Pareja</option><option>Otro vínculo especial</option></select></div>
+   <div class="wide"><label for="category">Categoría</label><select id="category"><option>Cumpleaños</option><option>Días de fiesta</option><option>Viajes y aventuras</option><option>Momentos divertidos</option><option>Actividades juntos</option><option>Momentos familiares</option><option>Aventuras inesperadas</option><option>Otros recuerdos</option></select></div>
+   <div><label for="date">Fecha del recuerdo</label><input id="date" type="date"></div>
+   <div><label for="title">Título</label><input id="title" maxlength="90" placeholder="Ej. Ese día en la playa"></div>
+   <div class="wide"><label for="story">Anécdota o descripción</label><textarea id="story" maxlength="2500" placeholder="¿Qué pasó? ¿Por qué fue especial?"></textarea></div>
+   <div class="wide"><label for="photo">Fotografía (opcional)</label><input id="photo" type="file" accept="image/*"><p class="small">La foto se reducirá para ayudar a mantener pequeño el archivo. Usa fotos que tengas permiso de compartir.</p></div>
+  </div>
+  <div class="row"><button id="saveMemory">＋ Agregar recuerdo</button><button id="cancelEdit" class="secondary hidden">Cancelar edición</button></div>
+  <div class="section"><h3>Recuerdos agregados</h3><div id="memoryList" class="empty">Todavía no has agregado recuerdos.</div></div>
+  <div class="section"><h3>Tu carta personal 💌</h3><label for="letter">Escribe tu carta</label><textarea id="letter" maxlength="10000" placeholder="Hay cosas que quiero que recuerdes..."></textarea></div>
+  <div class="section"><h3>Contraseña del regalo 🔐</h3><p class="small">Crea una contraseña nueva y difícil de adivinar, de al menos 8 caracteres. Debes compartirla con la persona por otro medio.</p>
+   <label for="pw">Contraseña</label><input id="pw" type="password" autocomplete="new-password" placeholder="Mínimo 8 caracteres">
+   <label for="pw2">Repite la contraseña</label><input id="pw2" type="password" autocomplete="new-password" placeholder="Escríbela otra vez">
+  </div>
+  <div class="notice"><strong>Fecha de apertura prevista:</strong> 1 de enero de 2027 a las 12:00 a. m., hora de República Dominicana (UTC−4).<br><span class="small">La fecha se comprueba con el reloj del dispositivo. Esta versión no usa un servidor para imponer el bloqueo; por eso no puede impedir que alguien con conocimientos cambie el reloj o el código.</span></div>
+  <div class="actions" style="justify-content:flex-start"><button id="exportVault">⬇ Descargar regalo cifrado (vault.json)</button><button class="secondary" id="importBtn">Importar regalo guardado</button><input id="importFile" type="file" accept=".json,application/json" class="hidden"></div>
+  <p id="editorStatus" class="small" aria-live="polite"></p>
+ </section>
+
+ <section id="locked" class="panel hidden"><h2>🔒 Este recuerdo está esperando su momento</h2><p class="sub">La cápsula se abrirá el 1 de enero de 2027 a las 12:00 a. m., hora de República Dominicana.</p></section>
+ <section id="viewer" class="panel hidden"><h2>Un recuerdo reservado para ti 💌</h2><p class="sub">Introduce la contraseña que recibiste para descubrir la cápsula.</p><label for="viewPw">Contraseña</label><input id="viewPw" type="password" autocomplete="current-password"><button id="decrypt">Abrir mis recuerdos</button><p id="viewStatus" class="small" aria-live="polite"></p></section>
+ <section id="revealed" class="hidden"><div class="section"><h2 id="giftTitle">Nuestros recuerdos</h2><p id="giftMeta" class="sub"></p><div id="gallery" class="gallery"></div></div><div class="section"><h2>Una carta para ti 💌</h2><div id="letterView" class="letter"></div></div></section>
+ <footer>Hecho para guardar lo que importa · 2026 → 2027</footer>
+</div>
+<script>
+"use strict";
+const RELEASE = new Date("2027-01-01T00:00:00-04:00").getTime();
+const DRAFT_KEY = "nuestra_historia_2026_new_draft_v1";
+const $ = id => document.getElementById(id);
+let memories = [], editingId = null, currentPhoto = "", vault = null, vaultLoaded = false;
+
+function tick(){
+ const n = Math.max(0, RELEASE - Date.now());
+ $("days").textContent = Math.floor(n/86400000);
+ $("hours").textContent = Math.floor(n%86400000/3600000);
+ $("mins").textContent = Math.floor(n%3600000/60000);
+ $("secs").textContent = Math.floor(n%60000/1000);
+}
+tick(); setInterval(tick,1000);
+
+function dataToSave(){return {recipient:$("recipient").value.trim(),relation:$("relation").value,memories,letter:$("letter").value};}
+function status(msg){$("editorStatus").textContent=msg;}
+function saveDraft(){
+ try{localStorage.setItem(DRAFT_KEY,JSON.stringify(dataToSave()));status("Borrador guardado en este navegador.");}
+ catch(e){status("No se pudo guardar el borrador local. Descarga el archivo cifrado para conservarlo.");}
+}
+function restoreDraft(){
+ try{
+  const d=JSON.parse(localStorage.getItem(DRAFT_KEY)||"null"); if(!d)return;
+  $("recipient").value=d.recipient||""; $("relation").value=d.relation||"Amistad";
+  $("letter").value=d.letter||""; memories=Array.isArray(d.memories)?d.memories:[]; renderMemories();
+ }catch(e){}
+}
+function resetForm(){
+ editingId=null; currentPhoto=""; $("category").selectedIndex=0; $("date").value="";
+ $("title").value=""; $("story").value=""; $("photo").value="";
+ $("saveMemory").textContent="＋ Agregar recuerdo"; $("cancelEdit").classList.add("hidden");
+}
+function renderMemories(){
+ const host=$("memoryList"); host.innerHTML="";
+ if(!memories.length){host.className="empty";host.textContent="Todavía no has agregado recuerdos.";return;}
+ host.className="";
+ memories.forEach(m=>{
+  const card=document.createElement("div");card.className="memory";
+  const img=document.createElement("img");img.alt="Foto del recuerdo";
+  img.src=m.photo||"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='82'%3E%3Crect width='100%25' height='100%25' fill='%23202a42'/%3E%3Ctext x='50%25' y='58%25' fill='white' text-anchor='middle' font-size='24'%3E%E2%9C%A8%3C/text%3E%3C/svg%3E";
+  const body=document.createElement("div"),h=document.createElement("h4"),meta=document.createElement("div"),p=document.createElement("p"),tools=document.createElement("div");
+  h.textContent=m.title||m.category;meta.className="small";meta.textContent=[m.category,m.date].filter(Boolean).join(" · ");p.textContent=m.story||"Sin descripción.";tools.className="tools";
+  const edit=document.createElement("button");edit.className="secondary";edit.textContent="Editar";edit.onclick=()=>editMemory(m.id);
+  const del=document.createElement("button");del.className="danger";del.textContent="Eliminar";del.onclick=()=>{if(confirm("¿Eliminar este recuerdo?")){memories=memories.filter(x=>x.id!==m.id);renderMemories();saveDraft();}};
+  tools.append(edit,del);body.append(h,meta,p,tools);card.append(img,body);host.append(card);
+ });
+}
+function editMemory(id){
+ const m=memories.find(x=>x.id===id);if(!m)return;
+ editingId=id;$("category").value=m.category;$("date").value=m.date||"";$("title").value=m.title||"";
+ $("story").value=m.story||"";currentPhoto=m.photo||"";$("saveMemory").textContent="Guardar cambios";
+ $("cancelEdit").classList.remove("hidden");window.scrollTo({top:$("editor").offsetTop-10,behavior:"smooth"});
+}
+function compressImage(file){
+ return new Promise((resolve,reject)=>{
+  if(!file.type.startsWith("image/"))return reject(Error("Selecciona un archivo de imagen."));
+  const reader=new FileReader();reader.onerror=()=>reject(Error("No se pudo leer la fotografía."));
+  reader.onload=()=>{const img=new Image();img.onerror=()=>reject(Error("No se pudo abrir la fotografía."));
+   img.onload=()=>{const scale=Math.min(1,1300/Math.max(img.width,img.height));const canvas=document.createElement("canvas");
+    canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));
+    canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);resolve(canvas.toDataURL("image/jpeg",0.72));};
+   img.src=reader.result;};reader.readAsDataURL(file);
+ });
+}
+$("photo").addEventListener("change",async e=>{
+ const file=e.target.files&&e.target.files[0];if(!file)return;
+ try{currentPhoto=await compressImage(file);status("Fotografía preparada para este recuerdo.");}
+ catch(err){status(err.message);$("photo").value="";}
+});
+$("saveMemory").onclick=()=>{
+ const title=$("title").value.trim(),story=$("story").value.trim();
+ if(!title&&!story){status("Escribe un título o una anécdota antes de agregar.");return;}
+ const previous=editingId?memories.find(m=>m.id===editingId):null;
+ const item={id:editingId||("r"+Date.now()+Math.random().toString(36).slice(2,7)),category:$("category").value,date:$("date").value,title,story,photo:currentPhoto||(previous?previous.photo:"")};
+ if(editingId)memories=memories.map(m=>m.id===editingId?item:m);else memories.push(item);
+ resetForm();renderMemories();saveDraft();status("Recuerdo guardado. Puedes agregar otro.");
+};
+$("cancelEdit").onclick=resetForm;
+$("recipient").addEventListener("change",saveDraft);$("relation").addEventListener("change",saveDraft);
+$("letter").addEventListener("input",()=>{try{localStorage.setItem(DRAFT_KEY,JSON.stringify(dataToSave()));}catch(e){}});
+
+$("editOpen").onclick=()=>{
+ $("editor").classList.remove("hidden");["locked","viewer","revealed"].forEach(id=>$(id).classList.add("hidden"));
+ window.scrollTo({top:$("editor").offsetTop-10,behavior:"smooth"});
+};
+$("openGift").onclick=()=>{
+ ["editor","locked","viewer","revealed"].forEach(id=>$(id).classList.add("hidden"));
+ if(Date.now()<RELEASE)$("locked").classList.remove("hidden");
+ else{$("viewer").classList.remove("hidden");if(!vaultLoaded)$("viewStatus").textContent="No se encuentra vault.json. Súbelo a la misma carpeta de index.html en GitHub.";}
+ window.scrollTo({top:$("locked").offsetTop-10,behavior:"smooth"});
+};
+
+function bytesToB64(bytes){let s="";bytes.forEach(b=>s+=String.fromCharCode(b));return btoa(s);}
+function b64ToBytes(s){const raw=atob(s),out=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)out[i]=raw.charCodeAt(i);return out;}
+async function deriveKey(password,salt){
+ const material=await crypto.subtle.importKey("raw",new TextEncoder().encode(password),"PBKDF2",false,["deriveKey"]);
+ return crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:310000,hash:"SHA-256"},material,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
+}
+async function encryptVault(data,password){
+ const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),key=await deriveKey(password,salt);
+ const clear=new TextEncoder().encode(JSON.stringify(data)),encrypted=await crypto.subtle.encrypt({name:"AES-GCM",iv},key,clear);
+ return {format:"NH2026-ENCRYPTED-1",kdf:"PBKDF2-SHA256-310000",cipher:"AES-256-GCM",salt:bytesToB64(salt),iv:bytesToB64(iv),data:bytesToB64(new Uint8Array(encrypted))};
+}
+async function decryptVault(v,password){
+ if(!v||v.format!=="NH2026-ENCRYPTED-1")throw Error("Formato de archivo no válido.");
+ const key=await deriveKey(password,b64ToBytes(v.salt));
+ const clear=await crypto.subtle.decrypt({name:"AES-GCM",iv:b64ToBytes(v.iv)},key,b64ToBytes(v.data));
+ return JSON.parse(new TextDecoder().decode(clear));
+}
+$("exportVault").onclick=async()=>{
+ const password=$("pw").value;
+ if(password.length<8){status("La contraseña debe tener al menos 8 caracteres.");return;}
+ if(password!==$("pw2").value){status("Las contraseñas no coinciden.");return;}
+ const data=dataToSave();
+ if(!data.recipient){status("Escribe el nombre que aparecerá en la portada.");return;}
+ if(!data.memories.length&&!data.letter.trim()){status("Agrega al menos un recuerdo o escribe la carta.");return;}
+ const button=$("exportVault");button.disabled=true;button.textContent="Cifrando...";
+ try{
+  const vault=await encryptVault(data,password),blob=new Blob([JSON.stringify(vault)],{type:"application/json"});
+  const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="vault.json";a.click();URL.revokeObjectURL(url);
+  status("¡Listo! Se descargó vault.json. Súbelo a la raíz del repositorio GitHub, junto a index.html. Comparte la contraseña por separado.");
+ }catch(e){status("No se pudo cifrar. Abre esta página desde una dirección HTTPS y vuelve a intentarlo.");}
+ finally{button.disabled=false;button.textContent="⬇ Descargar regalo cifrado (vault.json)";}
+};
+$("importBtn").onclick=()=>$("importFile").click();
+$("importFile").onchange=async e=>{
+ const file=e.target.files&&e.target.files[0];if(!file)return;
+ try{
+  const vault=JSON.parse(await file.text()),password=prompt("Introduce la contraseña del regalo para importarlo:");
+  if(!password)return;const data=await decryptVault(vault,password);
+  memories=Array.isArray(data.memories)?data.memories:[];$("recipient").value=data.recipient||"";
+  $("relation").value=data.relation||"Amistad";$("letter").value=data.letter||"";
+  renderMemories();saveDraft();status("Regalo importado. Ahora puedes editarlo y exportarlo de nuevo.");
+ }catch(e){status("No se pudo importar. Comprueba el archivo y la contraseña.");}
+ $("importFile").value="";
+};
+
+async function loadVault(){
+ try{const response=await fetch("./vault.json",{cache:"no-store"});if(!response.ok)throw Error();vault=await response.json();vaultLoaded=vault.format==="NH2026-ENCRYPTED-1";}
+ catch(e){vaultLoaded=false;}
+}
+$("decrypt").onclick=async()=>{
+ if(Date.now()<RELEASE){$("viewStatus").textContent="Todavía no ha llegado la fecha de apertura.";return;}
+ if(!vaultLoaded){$("viewStatus").textContent="No se encuentra vault.json. El creador debe subirlo junto a index.html.";return;}
+ const button=$("decrypt");button.disabled=true;
+ try{
+  const data=await decryptVault(vault,$("viewPw").value);
+  $("giftTitle").textContent=data.recipient||"Nuestros recuerdos";$("giftMeta").textContent=data.relation||"";
+  const gallery=$("gallery");gallery.innerHTML="";
+  (data.memories||[]).forEach(m=>{
+   const card=document.createElement("article");card.className="gallerycard";
+   if(m.photo){const img=document.createElement("img");img.src=m.photo;img.alt=m.title||"Fotografía de un recuerdo";card.append(img);}
+   const body=document.createElement("div");body.className="gallerytext";
+   const h=document.createElement("h3");h.textContent=m.title||m.category;
+   const meta=document.createElement("div");meta.className="small";meta.textContent=[m.category,m.date].filter(Boolean).join(" · ");
+   const p=document.createElement("p");p.textContent=m.story||"";body.append(h,meta,p);card.append(body);gallery.append(card);
+  });
+  if(!gallery.children.length){const p=document.createElement("p");p.className="empty";p.textContent="Esta cápsula todavía no contiene recuerdos.";gallery.append(p);}
+  $("letterView").textContent=data.letter||"Esta carta espera tus palabras.";
+  $("viewer").classList.add("hidden");$("locked").classList.add("hidden");$("revealed").classList.remove("hidden");
+  window.scrollTo({top:$("revealed").offsetTop-10,behavior:"smooth"});
+ }catch(e){$("viewStatus").textContent="No se pudo abrir. Comprueba la contraseña.";}
+ finally{button.disabled=false;}
+};
+
+restoreDraft();
+loadVault();
+</script>
+</body>
+</html>'''
+
+readme = """NUESTRA HISTORIA 2026 — PAQUETE NUEVO Y EDITABLE
+
+Este paquete es independiente del repositorio anterior. Contiene:
+- index.html: nueva página con editor incluido.
+- LEEME.txt: estas instrucciones.
+
+CÓMO USARLO
+1. Descomprime este ZIP en tu computadora.
+2. En tu repositorio GitHub, abre Add file > Upload files.
+3. Sube SOLO el nuevo index.html a la raíz del repositorio. GitHub preguntará si deseas reemplazar el index.html anterior; acepta solo si quieres que esta sea la versión publicada.
+4. Pulsa Commit changes y espera a que GitHub Pages publique el cambio.
+5. Abre tu enlace HTTPS de GitHub Pages.
+6. Pulsa “Preparar / editar recuerdos”. Agrega el nombre, la relación, recuerdos, fotos, fechas, anécdotas y tu carta.
+7. Escribe una contraseña nueva (mínimo 8 caracteres), repítela y pulsa “Descargar regalo cifrado (vault.json)”.
+8. En GitHub, Add file > Upload files y sube vault.json a la misma raíz donde está index.html. Pulsa Commit changes.
+9. Comparte el enlace de tu web y la contraseña por separado.
+
+PARA EDITAR MÁS TARDE
+- El borrador se guarda en el mismo navegador y dispositivo.
+- Si necesitas editar desde otro navegador/dispositivo, usa “Importar regalo guardado”, selecciona vault.json e introduce la contraseña. Edita y exporta de nuevo. Luego vuelve a subir el nuevo vault.json a GitHub.
+
+PRIVACIDAD Y LÍMITES
+- Las fotos, historias y carta se cifran en el navegador con PBKDF2-SHA256 y AES-256-GCM antes de crear vault.json.
+- GitHub Pages es alojamiento estático y la URL es pública. El archivo vault.json se puede descargar, pero contiene datos cifrados; protege la contraseña y compártela por otro medio.
+- No subas fotos, historias ni cartas sin cifrar a GitHub.
+- Si pierdes la contraseña, no se puede recuperar el contenido cifrado.
+- La apertura se comprueba con el reloj del dispositivo a las 00:00 del 1 de enero de 2027, hora dominicana (UTC−4). No es un bloqueo impuesto por servidor: alguien podría cambiar el reloj o modificar el código. Para imponer la fecha de manera robusta se necesitaría un backend.
+- Esta versión permite que el creador edite el regalo. No incluye cuentas ni edición remota por parte del destinatario.
+"""
+
+(base / "index.html").write_text(html, encoding="utf-8")
+(base / "LEEME.txt").write_text(readme, encoding="utf-8")
+
+zip_path = Path("./nuestra_historia_2026_nueva_editable.zip")
+with ZipFile(zip_path, "w", ZIP_DEFLATED) as z:
+    z.write(base / "index.html", "nuestra_historia_2026/index.html")
+    z.write(base / "LEEME.txt", "nuestra_historia_2026/LEEME.txt")
+
+print(f"Creado correctamente: {zip_path}")
+print(f"HTML: {(base / 'index.html').stat().st_size:,} bytes")
